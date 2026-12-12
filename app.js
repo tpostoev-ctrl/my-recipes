@@ -15,12 +15,12 @@ import {
 
 // ⚠️⚠️⚠️ ВСТАВЬТЕ СЮДА ВАШУ КОНФИГУРАЦИЮ ИЗ FIREBASE ⚠️⚠️⚠️
 const firebaseConfig = {
-  apiKey: "ВАШ_API_KEY",
-  authDomain: "ВАШ_PROJECT.firebaseapp.com",
-  projectId: "ВАШ_PROJECT_ID",
-  storageBucket: "ВАШ_PROJECT.appspot.com",
-  messagingSenderId: "123456789012",
-  appId: "1:123456789012:web:xxxxxxxxxxxxxxxxxxxx"
+  apiKey: "AIzaSyCyQEXNxggVEo4B1M3CPiYxlXFgrZPZLZ4",
+  authDomain: "mykitchen-30154.firebaseapp.com",
+  projectId: "mykitchen-30154",
+  storageBucket: "mykitchen-30154.firebasestorage.app",
+  messagingSenderId: "163873373345",
+  appId: "1:163873373345:web:011e6c03abfb34a821c4e0"
 };
 
 const app = initializeApp(firebaseConfig);
