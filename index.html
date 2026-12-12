@@ -3,46 +3,823 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Мои Рецепты</title>
+  <title>MYKITCHEN — домашняя книга рецептов</title>
   
-  <meta name="theme-color" content="#FF6B00">
+  <meta name="theme-color" content="#FF6B35">
   <link rel="manifest" href="./manifest.json">
-  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/1046/1046784.png">
-  
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
 
-  <!-- Главный экран -->
-  <div id="main-view">
-    <header>
-      <h1>🍳 Мои Рецепты</h1>
-      <input type="text" class="search-bar" id="search" placeholder="Поиск рецептов...">
-    </header>
-
-    <div class="categories" id="categories">
-      <div class="chip active">Все</div>
-      <div class="chip">Завтрак</div>
-      <div class="chip">Обед</div>
-      <div class="chip">Ужин</div>
-      <div class="chip">Выпечка</div>
+<!-- WELCOME SCREEN -->
+<div id="welcome-screen" class="welcome-screen">
+  <div class="welcome-content">
+    <div class="welcome-logo">
+      <span class="logo-my">MY</span>
+      <span class="logo-kitchen">KITCHEN</span>
     </div>
+    <p class="welcome-subtitle">Домашняя кухня: вставьте скопированный рецепт текстом или ссылкой, отмечайте блюда эмодзи всей семьёй и собирайте один список покупок.</p>
+    
+    <div class="welcome-marks">
+      <span class="mark">👍</span>
+      <span class="mark">👎</span>
+      <span class="mark">👦👍</span>
+      <span class="mark">👨👍</span>
+      <span class="mark">👦👎</span>
+      <span class="mark">🔁</span>
+    </div>
+    
+    <p class="welcome-hint">Отметки появятся только после того, как поставите их вы.</p>
+    
+    <div class="welcome-stats">
+      <div class="stat-card">
+        <div class="stat-number" id="stat-recipes">0</div>
+        <div class="stat-label">рецептов в книге</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="stat-favorites">0</div>
+        <div class="stat-label">в избранном</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="stat-marks">0</div>
+        <div class="stat-label">ваших отметок</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="stat-video">0</div>
+        <div class="stat-label">с видео</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="stat-cart">0</div>
+        <div class="stat-label">позиций в корзине</div>
+      </div>
+    </div>
+    
+    <button class="btn-primary btn-large" onclick="startApp()">Начать готовить →</button>
+    <button class="btn-secondary" onclick="startApp()">Продолжить как Гость</button>
+    
+    <p class="welcome-note">Всё хранится в облаке и синхронизируется между устройствами.</p>
+  </div>
+</div>
 
-    <div class="recipe-grid" id="app">
-      <!-- Загрузка... -->
+<!-- MAIN APP -->
+<div id="main-app" class="main-app" style="display: none;">
+  
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="logo">
+        <span class="logo-my">MY</span>
+        <span class="logo-kitchen">KITCHEN</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn-icon" onclick="openModal('modal-add')">
+          <span class="icon">＋</span>
+          <span>Добавить</span>
+        </button>
+        <div class="user-badge">
+          <span class="user-icon">🧑‍🍳</span>
+          <span>Гость</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="greeting">
+      Добрый день, <em>шеф</em>! 👨‍🍳
+    </div>
+    
+    <p class="header-hint">Скопировали рецепт на телефоне? Просто вставьте текст — приложение разберёт его на название, продукты с граммовками и шаги.</p>
+  </header>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-number" id="main-stat-recipes">0</div>
+      <div class="stat-label">рецептов в книге</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" id="main-stat-favorites">0</div>
+      <div class="stat-label">в избранном</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" id="main-stat-marks">0</div>
+      <div class="stat-label">ваших отметок</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" id="main-stat-video">0</div>
+      <div class="stat-label">с видео</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" id="main-stat-cart">0</div>
+      <div class="stat-label">позиций в корзине</div>
     </div>
   </div>
 
-  <!-- Экран деталей -->
-  <div id="detail-view" class="detail-view"></div>
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <button class="action-card" onclick="showAddMethod('text')">
+      <span class="action-icon">📋</span>
+      <div class="action-content">
+        <div class="action-title">Вставить текст рецепта</div>
+        <div class="action-subtitle">Текст → ингредиенты → шаги</div>
+      </div>
+    </button>
+    
+    <button class="action-card" onclick="showAddMethod('link')">
+      <span class="action-icon">🔗</span>
+      <div class="action-content">
+        <div class="action-title">По ссылке</div>
+        <div class="action-subtitle">Ссылка → готовый рецепт</div>
+      </div>
+    </button>
+    
+    <button class="action-card" onclick="surpriseMe()">
+      <span class="action-icon">🎲</span>
+      <div class="action-content">
+        <div class="action-title">Удиви меня</div>
+        <div class="action-subtitle">Случайный рецепт</div>
+      </div>
+    </button>
+  </div>
 
-  <!-- Форма добавления -->
-  <div id="form-view" class="detail-view"></div>
+  <!-- Smart Search Toggle -->
+  <div class="section-toggle" onclick="toggleSmartSearch()">
+    <div class="toggle-header">
+      <span class="toggle-icon">🔎</span>
+      <span class="toggle-title">Что приготовить сегодня</span>
+      <span class="toggle-status" id="smart-search-status">подбор выключен</span>
+    </div>
+    <span class="toggle-arrow" id="smart-search-arrow">▼</span>
+  </div>
 
-  <!-- Кнопка добавления -->
-  <button class="add-btn" id="add-btn">+</button>
+  <!-- Smart Search Panel -->
+  <section id="smart-search-panel" class="smart-search-panel" style="display: none;">
+    <div class="smart-section">
+      <h3>Что есть дома</h3>
+      <div class="smart-actions">
+        <button class="btn-small" onclick="markAllProducts()">Отметить всё</button>
+        <button class="btn-small" onclick="clearAllProducts()">Очистить</button>
+      </div>
+      <p class="smart-hint">Соль, перец, масло и сахар всегда есть</p>
+      <div id="home-products" class="home-products"></div>
+      <p class="smart-note">Отмечено продуктов: <b id="marked-count">0</b>.</p>
+    </div>
+    
+    <div class="smart-section">
+      <h3>Условия готовки</h3>
+      
+      <div class="filter-row">
+        <label>Время на готовку</label>
+        <input type="range" id="filter-time" min="0" max="180" value="180" oninput="updateTimeFilter()">
+        <span class="filter-value" id="time-value">без ограничений</span>
+      </div>
+      
+      <div class="filter-row">
+        <label>Не хватает не более</label>
+        <input type="range" id="filter-missing" min="1" max="20" value="8" oninput="updateMissingFilter()">
+        <span class="filter-value" id="missing-value">8 ингредиентов</span>
+      </div>
+      
+      <div class="filter-row-inline">
+        <label>Сложность</label>
+        <select id="filter-difficulty" onchange="applySmartSearch()">
+          <option value="">Любая</option>
+          <option value="Легко">Легко</option>
+          <option value="Средне">Средне</option>
+          <option value="Сложно">Сложно</option>
+        </select>
+      </div>
+      
+      <div class="filter-row-inline">
+        <label>Категория</label>
+        <select id="filter-category" onchange="applySmartSearch()">
+          <option value="">Все</option>
+          <option value="Завтраки">Завтраки</option>
+          <option value="Супы">Супы</option>
+          <option value="Салаты">Салаты</option>
+          <option value="Горячее">Горячее</option>
+          <option value="Выпечка">Выпечка</option>
+          <option value="Десерты">Десерты</option>
+          <option value="Закуски">Закуски</option>
+          <option value="Напитки">Напитки</option>
+        </select>
+      </div>
+      
+      <div class="filter-row-inline">
+        <label>Сортировка</label>
+        <select id="filter-sort" onchange="applySmartSearch()">
+          <option value="match">По совпадению</option>
+          <option value="family">По отметкам семьи</option>
+          <option value="time">Быстрее готовить</option>
+          <option value="new">Сначала новые</option>
+          <option value="alpha">По алфавиту</option>
+        </select>
+      </div>
+      
+      <div class="filter-checks">
+        <label class="checkbox">
+          <input type="checkbox" id="filter-favorites" onchange="applySmartSearch()">
+          <span>Только избранное</span>
+        </label>
+        <label class="checkbox">
+          <input type="checkbox" id="filter-video" onchange="applySmartSearch()">
+          <span>Только с видео</span>
+        </label>
+      </div>
+      
+      <div class="smart-buttons">
+        <button class="btn-primary" onclick="surpriseMe()">Удиви меня</button>
+        <button class="btn-secondary" onclick="resetSmartSearch()">Сбросить</button>
+      </div>
+    </div>
+    
+    <div class="smart-section smart-results">
+      <h3>Лучшие совпадения <span id="match-count">0</span></h3>
+      <div id="smart-results" class="smart-results-list"></div>
+    </div>
+  </section>
 
-  <!-- Подключаем Firebase и логику -->
-  <script type="module" src="./app.js"></script>
+  <!-- Search Bar -->
+  <div class="search-container">
+    <div class="search-wrapper">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="search" placeholder="Поиск рецептов..." oninput="searchRecipes()">
+    </div>
+  </div>
+
+  <!-- Categories -->
+  <div class="categories-scroll">
+    <button class="chip active" data-category="all" onclick="filterCategory('all', this)">Все</button>
+    <button class="chip" data-category="Завтраки" onclick="filterCategory('Завтраки', this)">Завтраки</button>
+    <button class="chip" data-category="Супы" onclick="filterCategory('Супы', this)">Супы</button>
+    <button class="chip" data-category="Салаты" onclick="filterCategory('Салаты', this)">Салаты</button>
+    <button class="chip" data-category="Горячее" onclick="filterCategory('Горячее', this)">Горячее</button>
+    <button class="chip" data-category="Выпечка" onclick="filterCategory('Выпечка', this)">Выпечка</button>
+    <button class="chip" data-category="Десерты" onclick="filterCategory('Десерты', this)">Десерты</button>
+    <button class="chip" data-category="Закуски" onclick="filterCategory('Закуски', this)">Закуски</button>
+    <button class="chip" data-category="Напитки" onclick="filterCategory('Напитки', this)">Напитки</button>
+  </div>
+
+  <!-- Recipe Grid -->
+  <main class="recipe-container">
+    <div class="recipe-grid" id="recipe-list"></div>
+    
+    <div class="show-more-container">
+      <button class="btn-secondary" id="show-more-btn" onclick="showMoreRecipes()">Показать ещё 12</button>
+      <button class="btn-secondary" id="show-all-btn" onclick="showAllRecipes()">Показать все</button>
+    </div>
+    
+    <div id="empty-state" class="empty-state" style="display: none;">
+      <div class="empty-icon">🔎</div>
+      <h3>Под такие условия ничего нет</h3>
+      <p>Снимите часть отметок и меток, ослабьте фильтры или добавьте новый рецепт текстом.</p>
+      <div class="empty-actions">
+        <button class="btn-primary" onclick="resetSmartSearch()">Сбросить условия</button>
+        <button class="btn-secondary" onclick="showAddMethod('text')">Добавить текстом</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- SHELF SECTION -->
+  <section id="shelf-section" class="section" style="display: none;">
+    <div class="section-header">
+      <h2>Моя полка <span id="shelf-count">0</span></h2>
+      <p class="section-subtitle">Избранное — то, что готовите чаще всего. Закладки — планы на потом.</p>
+    </div>
+    
+    <div class="tabs">
+      <button class="tab active" data-tab="favorites" onclick="switchShelfTab('favorites', this)">Избранное</button>
+      <button class="tab" data-tab="bookmarks" onclick="switchShelfTab('bookmarks', this)">Закладки</button>
+    </div>
+    
+    <div class="shelf-actions">
+      <button class="btn-secondary" onclick="goToCatalog()">В каталог</button>
+    </div>
+    
+    <div class="recipe-grid" id="shelf-list"></div>
+    
+    <div id="shelf-empty" class="empty-state" style="display: none;">
+      <div class="empty-icon">💛</div>
+      <h3>Пока пусто</h3>
+      <p>Нажимайте сердечко или закладку на карточке рецепта.</p>
+      <button class="btn-primary" onclick="goToCatalog()">Открыть каталог</button>
+    </div>
+  </section>
+
+  <!-- WEEKLY MENU SECTION -->
+  <section id="menu-section" class="section" style="display: none;">
+    <div class="section-header">
+      <h2>Меню на неделю</h2>
+      <p class="section-subtitle">Разложите блюда по дням и соберите один список покупок.</p>
+    </div>
+    
+    <div class="menu-actions">
+      <button class="btn-primary" onclick="autoFillMenu()">Собрать автоматически</button>
+      <button class="btn-secondary" onclick="collectFromMenu()">Покупки из меню</button>
+      <button class="btn-secondary" onclick="clearMenu()">Очистить</button>
+    </div>
+    
+    <div id="weekly-menu" class="weekly-menu"></div>
+  </section>
+
+  <!-- CART SECTION -->
+  <section id="cart-section" class="section" style="display: none;">
+    <div class="section-header">
+      <h2>Корзина <span id="cart-count">0</span></h2>
+      <p class="section-subtitle">Одинаковые продукты складываются в одну позицию.</p>
+    </div>
+    
+    <div class="cart-actions">
+      <button class="btn-secondary" onclick="clearCart()">Очистить всё</button>
+    </div>
+    
+    <div class="cart-view-toggle">
+      <button class="view-btn active" onclick="switchCartView('list', this)">Списком</button>
+      <button class="view-btn" onclick="switchCartView('departments', this)">По отделам</button>
+    </div>
+    
+    <div class="cart-controls">
+      <button class="btn-small" onclick="expandAllCart()">Развернуть всё</button>
+      <button class="btn-small" onclick="hidePurchased()">Убрать купленные</button>
+      <button class="btn-small btn-danger" onclick="confirmClearCart()">Очистить весь список</button>
+    </div>
+    
+    <div id="cart-items" class="cart-items"></div>
+    
+    <div id="cart-empty" class="empty-state" style="display: none;">
+      <div class="empty-icon">🧺</div>
+      <h3>Корзина пуста</h3>
+      <p>Добавьте ингредиенты из рецептов или соберите покупки из меню недели.</p>
+      <div class="empty-actions">
+        <button class="btn-secondary" onclick="collectFromMenu()">Собрать из меню</button>
+        <button class="btn-secondary" onclick="goToCatalog()">К рецептам</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MY BOOK SECTION -->
+  <section id="book-section" class="section" style="display: none;">
+    <div class="section-header">
+      <h2>Моя книга <span id="book-count">0</span></h2>
+      <p class="section-subtitle">Свои рецепты, изменённые оригиналы и всё, что отмечено эмодзи вашей семьи.</p>
+    </div>
+    
+    <div class="tabs">
+      <button class="tab active" data-tab="own" onclick="switchBookTab('own', this)">Свои</button>
+      <button class="tab" data-tab="modified" onclick="switchBookTab('modified', this)">Изменённые</button>
+      <button class="tab" data-tab="marked" onclick="switchBookTab('marked', this)">С отметками</button>
+    </div>
+    
+    <div class="book-actions">
+      <button class="btn-secondary" onclick="showAddMethod('text')">Текстом</button>
+      <button class="btn-secondary" onclick="showAddMethod('manual')">Вручную</button>
+    </div>
+    
+    <div class="recipe-grid" id="book-list"></div>
+    
+    <div id="book-empty" class="empty-state" style="display: none;">
+      <div class="empty-icon">📖</div>
+      <h3>Здесь пока пусто</h3>
+      <p>Добавьте рецепт по ссылке или запишите свой вручную.</p>
+      <div class="empty-actions">
+        <button class="btn-primary" onclick="showAddMethod('text')">Вставить текст</button>
+        <button class="btn-secondary" onclick="showAddMethod('manual')">Записать вручную</button>
+        <button class="btn-secondary" onclick="goToCatalog()">Открыть каталог</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAMILY MARKS SECTION -->
+  <section id="family-section" class="section" style="display: none;">
+    <div class="section-header">
+      <h2><span class="section-icon">👨‍👩‍👦</span> Отметки семьи</h2>
+      <p class="section-subtitle">У нового пользователя все отметки сняты — ни одно блюдо не оценено заранее.</p>
+    </div>
+    
+    <div class="family-info">
+      <p>Противоположные отметки исключают друг друга: 👍 снимает 👎. Ставить отметки можно тремя способами: кнопка 🙂 на карточке, раздел «Отметки семьи» в рецепте и блок в редакторе.</p>
+    </div>
+  </section>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-section="home" onclick="switchSection('home', this)">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Главная</span>
+    </button>
+    <button class="nav-item" data-section="shelf" onclick="switchSection('shelf', this)">
+      <span class="nav-icon">💛</span>
+      <span class="nav-label">Полка</span>
+    </button>
+    <button class="nav-item nav-add" onclick="openModal('modal-add')">
+      <span class="nav-icon">＋</span>
+      <span class="nav-label">Добавить</span>
+    </button>
+    <button class="nav-item" data-section="menu" onclick="switchSection('menu', this)">
+      <span class="nav-icon">📅</span>
+      <span class="nav-label">Меню</span>
+    </button>
+    <button class="nav-item" data-section="cart" onclick="switchSection('cart', this)">
+      <span class="nav-icon">🧺</span>
+      <span class="nav-label">Корзина</span>
+    </button>
+    <button class="nav-item" data-section="book" onclick="switchSection('book', this)">
+      <span class="nav-icon">📖</span>
+      <span class="nav-label">Книга</span>
+    </button>
+    <button class="nav-item" data-section="family" onclick="switchSection('family', this)">
+      <span class="nav-icon">👨‍👩‍👦</span>
+      <span class="nav-label">Семья</span>
+    </button>
+  </nav>
+</div>
+
+<!-- MODAL: ADD RECIPE -->
+<div id="modal-add" class="modal" style="display: none;">
+  <div class="modal-backdrop" onclick="closeModal('modal-add')"></div>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Добавить рецепт</h2>
+      <button class="close-btn" onclick="closeModal('modal-add')">✕</button>
+    </div>
+    
+    <div class="modal-body">
+      <div class="add-methods">
+        <button class="method-btn active" data-method="link" onclick="switchAddMethod('link', this)">
+          <span class="method-icon">🔗</span>
+          <span>По ссылке</span>
+        </button>
+        <button class="method-btn" data-method="text" onclick="switchAddMethod('text', this)">
+          <span class="method-icon">📋</span>
+          <span>Вставить текст</span>
+        </button>
+        <button class="method-btn" data-method="manual" onclick="switchAddMethod('manual', this)">
+          <span class="method-icon">✍️</span>
+          <span>Вручную</span>
+        </button>
+      </div>
+      
+      <!-- Link Method -->
+      <div id="method-link" class="add-method">
+        <div class="method-info">
+          <h4>Ссылка → готовый рецепт</h4>
+          <p>Приложение прочитает разметку страницы. Если сайт закрыт — переключитесь на вкладку «Вставить текст».</p>
+        </div>
+        
+        <div class="form-group">
+          <input type="url" id="recipe-link" placeholder="https://example.com/recipe">
+        </div>
+        
+        <div class="method-buttons">
+          <button class="btn-primary" onclick="parseRecipeLink()">Разобрать</button>
+          <button class="btn-secondary" onclick="closeModal('modal-add')">Отменить</button>
+        </div>
+        
+        <div id="link-loading" class="loading" style="display: none;">Читаем страницу…</div>
+        
+        <div class="examples">
+          <span>Примеры:</span>
+          <button class="example-link" onclick="fillExample('https://www.russianfood.com/recipes/recipe.php?rec_id=123456')">Селёдка под шубой</button>
+          <button class="example-link" onclick="fillExample('https://www.russianfood.com/recipes/recipe.php?rec_id=654321')">Ленивые голубцы</button>
+          <button class="example-link" onclick="fillExample('https://www.russianfood.com/recipes/recipe.php?rec_id=789012')">Оладьи на кефире</button>
+        </div>
+      </div>
+      
+      <!-- Text Method -->
+      <div id="method-text" class="add-method" style="display: none;">
+        <div class="method-info">
+          <h4>Скопировали рецепт? Вставьте сюда</h4>
+          <p>Подходит любой вид: список с тире, текст без переносов, шаги под номерами. Разбор идёт прямо на устройстве.</p>
+        </div>
+        
+        <div class="form-group">
+          <textarea id="recipe-text" rows="12" placeholder="Например:
+Шарлотка с яблоками
+
+Ингредиенты:
+Мука — 200 г
+Сахар — 150 г
+Яйца — 3 шт
+Яблоки — 500 г
+
+Приготовление:
+1. Взбить яйца с сахаром
+2. Добавить муку
+3. Нарезать яблоки
+4. Выпекать 40 минут"></textarea>
+        </div>
+        
+        <div class="method-buttons">
+          <button class="btn-secondary" onclick="pasteFromClipboard()">Вставить из буфера</button>
+          <button class="btn-primary" onclick="parseRecipeText()">Разобрать текст</button>
+          <button class="btn-secondary" onclick="clearTextInput()">Очистить</button>
+        </div>
+        
+        <div class="parse-info">
+          <h4>Что понимает разбор</h4>
+          <div class="parse-examples">
+            <code>Мука — 200 г</code>
+            <code>2 ст. л. сахара</code>
+            <code>Соль по вкусу</code>
+            <code>Яйцо</code>
+          </div>
+          <p>· заголовки «Ингредиенты», «Приготовление» · маркеры • - 1. · время «40 минут» · «Порции: 4».</p>
+        </div>
+      </div>
+      
+      <!-- Manual Method -->
+      <div id="method-manual" class="add-method" style="display: none;">
+        <div class="method-info">
+          <h4>Заполните все поля вручную</h4>
+        </div>
+        
+        <div class="form-group">
+          <label>Название рецепта *</label>
+          <input type="text" id="manual-title" placeholder="Например: Шарлотка с яблоками">
+        </div>
+        
+        <div class="form-group">
+          <label>Описание</label>
+          <textarea id="manual-desc" rows="3" placeholder="Краткое описание блюда"></textarea>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label>Категория</label>
+            <select id="manual-category">
+              <option value="Завтраки">Завтраки</option>
+              <option value="Супы">Супы</option>
+              <option value="Салаты">Салаты</option>
+              <option value="Горячее">Горячее</option>
+              <option value="Выпечка">Выпечка</option>
+              <option value="Десерты">Десерты</option>
+              <option value="Закуски">Закуски</option>
+              <option value="Напитки">Напитки</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-row-3">
+          <div class="form-group">
+            <label>Минут</label>
+            <input type="number" id="manual-time" placeholder="40">
+          </div>
+          <div class="form-group">
+            <label>Порций</label>
+            <input type="number" id="manual-servings" placeholder="4">
+          </div>
+          <div class="form-group">
+            <label>Сложность</label>
+            <select id="manual-difficulty">
+              <option value="Легко">Легко</option>
+              <option value="Средне">Средне</option>
+              <option value="Сложно">Сложно</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>Ингредиенты *</label>
+          <div id="manual-ingredients-list">
+            <div class="ingredient-row">
+              <input type="text" placeholder="Продукт" class="ing-name">
+              <input type="number" placeholder="Кол-во" class="ing-amount">
+              <input type="text" placeholder="Ед." class="ing-unit" value="г">
+              <button class="remove-btn" onclick="removeIngredient(this)">✕</button>
+            </div>
+          </div>
+          <button class="btn-secondary" onclick="addIngredient()">＋ Ингредиент</button>
+        </div>
+        
+        <div class="form-group">
+          <label>Приготовление по шагам</label>
+          <textarea id="manual-steps" rows="6" placeholder="Каждый шаг с новой строки"></textarea>
+        </div>
+        
+        <div class="method-buttons">
+          <button class="btn-primary" onclick="saveManualRecipe()">Сохранить рецепт</button>
+          <button class="btn-secondary" onclick="closeModal('modal-add')">Закрыть</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: RECIPE EDITOR -->
+<div id="modal-editor" class="modal" style="display: none;">
+  <div class="modal-backdrop" onclick="closeModal('modal-editor')"></div>
+  <div class="modal-content modal-large">
+    <div class="modal-header">
+      <h2>Рецепт</h2>
+      <button class="close-btn" onclick="closeModal('modal-editor')">✕</button>
+    </div>
+    
+    <div class="modal-body">
+      <div class="editor-section">
+        <h3>Отметки семьи</h3>
+        <p class="section-subtitle">Изначально всё снято. Отметьте то, что подходит именно вашей семье.</p>
+        <div class="family-marks" id="editor-marks"></div>
+      </div>
+      
+      <div class="editor-section">
+        <h3>Обложка блюда</h3>
+        <div class="cover-actions">
+          <button class="btn-secondary" onclick="uploadPhoto()">Загрузить фото</button>
+          <button class="btn-secondary" onclick="photoFromLink()">Фото по ссылке</button>
+          <button class="btn-secondary" onclick="removePhoto()">Убрать фото</button>
+        </div>
+        <div class="cover-preview" id="cover-preview">
+          <div class="no-photo">Иллюстрация без фото</div>
+        </div>
+      </div>
+      
+      <div class="editor-section">
+        <div class="form-group">
+          <label>Название *</label>
+          <input type="text" id="edit-title" placeholder="Например: Шарлотка с яблоками">
+        </div>
+        
+        <div class="form-group">
+          <label>Описание</label>
+          <textarea id="edit-desc" rows="3" placeholder="Краткое описание блюда"></textarea>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label>Категория</label>
+            <select id="edit-category">
+              <option value="Завтраки">Завтраки</option>
+              <option value="Супы">Супы</option>
+              <option value="Салаты">Салаты</option>
+              <option value="Горячее">Горячее</option>
+              <option value="Выпечка">Выпечка</option>
+              <option value="Десерты">Десерты</option>
+              <option value="Закуски">Закуски</option>
+              <option value="Напитки">Напитки</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-row-3">
+          <div class="form-group">
+            <label>Минут</label>
+            <input type="number" id="edit-time" placeholder="40">
+          </div>
+          <div class="form-group">
+            <label>Порций</label>
+            <input type="number" id="edit-servings" placeholder="4">
+          </div>
+          <div class="form-group">
+            <label>Ккал</label>
+            <input type="number" id="edit-calories" placeholder="350">
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label>Сложность</label>
+            <select id="edit-difficulty">
+              <option value="Легко">Легко</option>
+              <option value="Средне">Средне</option>
+              <option value="Сложно">Сложно</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      
+      <div class="editor-section">
+        <h3>Видео-рецепт</h3>
+        <div class="video-input">
+          <input type="url" id="edit-video" placeholder="Ссылка на видео">
+        </div>
+      </div>
+      
+      <div class="editor-section">
+        <h3>Ингредиенты *</h3>
+        <div id="edit-ingredients-list"></div>
+        <div class="ingredients-actions">
+          <button class="btn-secondary" onclick="addEditIngredient()">＋ Ингредиент</button>
+        </div>
+      </div>
+      
+      <div class="editor-section">
+        <h3>Шаги приготовления</h3>
+        <textarea id="edit-steps" rows="6" placeholder="Один шаг — одна строка."></textarea>
+      </div>
+      
+      <div class="editor-section">
+        <h3>Ссылка на источник</h3>
+        <input type="url" id="edit-source" placeholder="https://...">
+      </div>
+      
+      <div class="editor-actions">
+        <button class="btn-secondary" onclick="closeModal('modal-editor')">Отмена</button>
+        <button class="btn-primary" onclick="saveEditedRecipe()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: RECIPE DETAIL -->
+<div id="modal-detail" class="modal" style="display: none;">
+  <div class="modal-backdrop" onclick="closeModal('modal-detail')"></div>
+  <div class="modal-content modal-large">
+    <div class="modal-header">
+      <button class="back-btn" onclick="closeModal('modal-detail')">← Назад</button>
+      <div class="detail-actions">
+        <button class="icon-btn" id="detail-fav" onclick="toggleFavoriteDetail()">🤍</button>
+        <button class="icon-btn" id="detail-bookmark" onclick="toggleBookmarkDetail()">🔖</button>
+        <button class="icon-btn" onclick="addToCartFromRecipe()">🧺</button>
+      </div>
+    </div>
+    
+    <div class="modal-body" id="detail-content"></div>
+    
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="editCurrentRecipe()">Редактировать</button>
+      <button class="btn-secondary" onclick="deleteCurrentRecipe()">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PREVIEW PARSED -->
+<div id="modal-preview" class="modal" style="display: none;">
+  <div class="modal-backdrop" onclick="closeModal('modal-preview')"></div>
+  <div class="modal-content modal-large">
+    <div class="modal-header">
+      <h2>Проверьте рецепт</h2>
+      <button class="close-btn" onclick="closeModal('modal-preview')">✕</button>
+    </div>
+    
+    <div class="modal-body" id="preview-content"></div>
+    
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modal-preview')">Назад</button>
+      <button class="btn-primary" onclick="saveParsedRecipe()">Сохранить в мою книгу</button>
+      <button class="btn-secondary" onclick="closeModal('modal-preview')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CONFIRM -->
+<div id="modal-confirm" class="modal" style="display: none;">
+  <div class="modal-backdrop" onclick="closeModal('modal-confirm')"></div>
+  <div class="modal-content modal-small">
+    <div class="modal-header">
+      <h2>Вы уверены?</h2>
+      <button class="close-btn" onclick="closeModal('modal-confirm')">✕</button>
+    </div>
+    
+    <div class="modal-body">
+      <p id="confirm-message">Подтвердите действие</p>
+      <div class="modal-buttons">
+        <button class="btn-secondary" onclick="closeModal('modal-confirm')">Отмена</button>
+        <button class="btn-danger" onclick="confirmAction()">Удалить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: FAMILY MARKS -->
+<div id="modal-marks" class="modal" style="display: none;">
+  <div class="modal-backdrop" onclick="closeModal('modal-marks')"></div>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Отметки семьи</h2>
+      <button class="close-btn" onclick="closeModal('modal-marks')">✕</button>
+    </div>
+    
+    <div class="modal-body">
+      <p class="section-subtitle">Изначально всё снято. Отметьте то, что подходит именно вашей семье.</p>
+      <div class="family-marks" id="marks-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: VIDEO -->
+<div id="modal-video" class="modal" style="display: none;">
+  <div class="modal-backdrop" onclick="closeModal('modal-video')"></div>
+  <div class="modal-content modal-video">
+    <div class="modal-header">
+      <h2>Видео-рецепт</h2>
+      <button class="close-btn" onclick="closeModal('modal-video')">✕</button>
+    </div>
+    
+    <div class="modal-body">
+      <div id="video-container"></div>
+    </div>
+    
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modal-video')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST NOTIFICATION -->
+<div id="toast" class="toast"></div>
+
+<!-- SCRIPTS -->
+<script type="module" src="./app.js"></script>
+
 </body>
 </html>
