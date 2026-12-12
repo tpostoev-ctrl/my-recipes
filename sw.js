@@ -1,4 +1,4 @@
-const CACHE_NAME = 'recipe-app-v2'; // было v1 — меняем на v2
+const CACHE_NAME = 'recipe-app-v3'; // было v1 — меняем на v2
 const urlsToCache = [
   './',
   './index.html',
