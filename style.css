@@ -123,3 +123,45 @@ header h1 { font-size: 24px; color: var(--primary); margin-bottom: 10px; }
   cursor: pointer;
   font-weight: bold;
 }
+
+/* Кнопка добавления */
+.add-btn {
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  border: none;
+  font-size: 32px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(255,107,0,0.4);
+  z-index: 100;
+  line-height: 1;
+}
+
+/* Форма */
+.form-group { margin-bottom: 12px; }
+.form-group input, .form-group textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 15px;
+  outline: none;
+}
+.form-group textarea { resize: vertical; min-height: 100px; }
+.save-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+.save-btn:disabled { background: #ccc; }
