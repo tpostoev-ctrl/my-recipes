@@ -29,6 +29,71 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 // ============================================
+// EXPORT FUNCTIONS TO GLOBAL SCOPE
+// ============================================
+window.startApp = startApp;
+window.openModal = openModal;
+window.closeModal = closeModal;
+window.showAddMethod = showAddMethod;
+window.switchAddMethod = switchAddMethod;
+window.fillExample = fillExample;
+window.parseRecipeLink = parseRecipeLink;
+window.pasteFromClipboard = pasteFromClipboard;
+window.clearTextInput = clearTextInput;
+window.parseRecipeText = parseRecipeText;
+window.saveParsedRecipe = saveParsedRecipe;
+window.addIngredient = addIngredient;
+window.removeIngredient = removeIngredient;
+window.saveManualRecipe = saveManualRecipe;
+window.openRecipe = openRecipe;
+window.toggleFavoriteDetail = toggleFavoriteDetail;
+window.toggleBookmarkDetail = toggleBookmarkDetail;
+window.editCurrentRecipe = editCurrentRecipe;
+window.deleteCurrentRecipe = deleteCurrentRecipe;
+window.toggleFavorite = toggleFavorite;
+window.toggleBookmark = toggleBookmark;
+window.switchShelfTab = switchShelfTab;
+window.goToCatalog = goToCatalog;
+window.renderWeeklyMenu = renderWeeklyMenu;
+window.selectMeal = selectMeal;
+window.autoFillMenu = autoFillMenu;
+window.clearMenu = clearMenu;
+window.collectFromMenu = collectFromMenu;
+window.renderCart = renderCart;
+window.removeFromCart = removeFromCart;
+window.clearCart = clearCart;
+window.confirmClearCart = confirmClearCart;
+window.switchCartView = switchCartView;
+window.expandAllCart = expandAllCart;
+window.hidePurchased = hidePurchased;
+window.addToCartFromRecipe = addToCartFromRecipe;
+window.switchBookTab = switchBookTab;
+window.openFamilyMarks = openFamilyMarks;
+window.toggleMark = toggleMark;
+window.switchSection = switchSection;
+window.searchRecipes = searchRecipes;
+window.filterCategory = filterCategory;
+window.toggleSmartSearch = toggleSmartSearch;
+window.renderHomeProducts = renderHomeProducts;
+window.toggleHomeProduct = toggleHomeProduct;
+window.markAllProducts = markAllProducts;
+window.clearAllProducts = clearAllProducts;
+window.updateTimeFilter = updateTimeFilter;
+window.updateMissingFilter = updateMissingFilter;
+window.applySmartSearch = applySmartSearch;
+window.resetSmartSearch = resetSmartSearch;
+window.surpriseMe = surpriseMe;
+window.showMoreRecipes = showMoreRecipes;
+window.showAllRecipes = showAllRecipes;
+window.openEditor = openEditor;
+window.addEditIngredient = addEditIngredient;
+window.saveEditedRecipe = saveEditedRecipe;
+window.openVideo = openVideo;
+window.confirmAction = confirmAction;
+window.uploadPhoto = function() { showToast('Функция в разработке'); };
+window.photoFromLink = function() { showToast('Функция в разработке'); };
+window.removePhoto = function() { showToast('Функция в разработке'); };
+// ============================================
 // GLOBAL STATE
 // ============================================
 let recipes = [];
